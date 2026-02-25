@@ -1,0 +1,58 @@
+.crumbs__wrapper {
+  display: flex;
+  position: relative;
+  background: gray;
+
+  $step: 7%;
+  $totalItems: 7;
+
+  > * {
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+  @for $i from 1 through $totalItems {
+    > *.active:nth-child(#{$i}) {
+      animation: reveal-#{$i} 0.6s ease forwards;
+    }
+    > *:nth-child(#{$i}) {
+      animation: close-#{$i} 0.6s ease forwards;
+    }
+    @keyframes reveal-#{$i} {
+      from {
+        clip-path: inset(#{100 - (($totalItems - $i) * $step + $step)} 0 0 0);
+      }
+      to {
+        clip-path: inset(#{$i * $step - $step} 0 0 0);
+      }
+    }
+    @keyframes close-#{$i} {
+      from {
+        clip-path: inset(#{$i * $step - $step} 0 0 0);
+      }
+      to {
+        clip-path: inset(#{100 - (($totalItems - $i) * $step + $step)} 0 0 0);
+      }
+    }
+  }
+  > *.active:first-child {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .crumbs {
+    display: flex;
+    position: absolute;
+    top: 900px;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    box-sizing: border-box;
+    background-color: black;
+    width: 650px;
+    height: 630px;
+    .crumbs__image {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(30deg);
+    }
+  }
+}

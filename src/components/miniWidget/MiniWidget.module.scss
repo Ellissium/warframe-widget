@@ -1,0 +1,168 @@
+.crumbs__wrapper {
+  display: flex;
+  position: relative;
+
+  // Константы для анимации. Можно менять
+  $widgetWidth: 492px;
+  $widgetHeight: 446px;
+  $totalItems: 7;
+  $step: 15%; //Отступ между картинками. Можно менять, но картинки не должны пересекать левый нижний угол, иначе анимация сломается
+  $corner: 30deg; //Не трогать, иначе анимация сломается. Если хотите менять угол, нужно будет пересчитать все координаты в анимациях. Можно изменять угол, если хотите изменить форму анимации
+  $animationSpeed: 1s; //Скорость анимации. Чем меньше, тем быстрее. 0.1 - это 10% от изначальной скорости, 1 - это изначальная скорость, 2 - это в 2 раза быстрее изначальной скорости и т.д
+
+  > * {
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+  }
+  > *:not(.active):hover {
+    filter: brightness(1.1);
+  }
+  > *.opened:first-child {
+    animation: none !important;
+  }
+  @for $i from 1 through $totalItems {
+    > *:not(:first-child):nth-child(#{$i}) {
+      $X: ($totalItems - $i) * $step + $step;
+      $Y: $X * tan($corner);
+
+      clip-path: polygon(
+        #{100% - $X} 100%,
+        100% #{100% - $Y},
+        100% #{100% - $Y},
+        100% 100%,
+        #{100% - $X} 100%
+      );
+    }
+    // Анимация раскрытия
+    > *.opened:nth-child(#{$i}) {
+      animation:
+        reveal-part-1#{$i}
+          #{(0.6 - ($totalItems - $i + 0.5) * 0.1) *
+          $animationSpeed}//Скорость анимации для каждой части. Кастомная формула, которая обеспечивает последовательное раскрытие картинок. Можно менять, но лучше не трогать, иначе анимация может стать резкой или слишком медленной
+        cubic-bezier(0.7, 0, 1, 1)
+          //Используем кривую Безье для более плавной анимации. Можно менять, но лучше не трогать, иначе анимация может стать резкой или слишком медленной
+        forwards,
+        reveal-part-2 #{0.2 * $animationSpeed} linear forwards,
+        reveal-part-3#{$i}
+          #{(0.6 - ($i - 1.7) * 0.1) *
+          $animationSpeed}
+          cubic-bezier(0.1, 0, 0.7, 1)
+          forwards;
+      animation-delay:
+        0s,
+        #{(0.6 - ($totalItems - $i + 0.5) * 0.1) * $animationSpeed},
+        //Задержка перед началом каждой части анимации. Кастомная формула, которая обеспечивает последовательное раскрытие картинок. Можно менять, но лучше не трогать, иначе анимация может стать резкой или слишком медленной
+        #{(0.6 - ($totalItems - $i + 0.5) * 0.1 + 0.2) *
+          $animationSpeed};
+    }
+    // Анимация закрытия
+    > *.closed:nth-child(#{$i}) {
+      animation:
+        close-part-1#{$i}
+          #{(0.6 - ($i - 1.7) * 0.1) *
+          $animationSpeed}
+          cubic-bezier(0.7, 0, 1, 1)
+          forwards,
+        close-part-2 #{0.2 * $animationSpeed} linear forwards,
+        close-part-3#{$i}
+          #{(0.6 - ($totalItems - $i + 0.5) * 0.1) *
+          $animationSpeed}
+          cubic-bezier(0.1, 0, 0.7, 1)
+          forwards;
+      animation-delay:
+        0s,
+        #{(0.6 - ($i - 1.7) * 0.1) * $animationSpeed},
+        #{(0.6 - ($i - 1.7) * 0.1 + 0.2) * $animationSpeed};
+    }
+    // Ключевые кадры для каждой части анимации раскрытия и закрытия. Формулы внутри анимаций обеспечивают правильные координаты для каждой картинки в зависимости от ее позиции в списке. Не трогать, иначе анимация сломается
+    @keyframes reveal-part-1#{$i} {
+      $X: ($totalItems - $i) * $step + $step;
+      $Y: $X * tan($corner);
+      0% {
+        clip-path: polygon(
+          #{100% - $X} 100%,
+          100% #{100% - $Y},
+          100% #{100% - $Y},
+          100% 100%,
+          #{100% - $X} 100%
+        );
+      }
+      100% {
+        clip-path: polygon(0 100%, 100% 42%, 100% 0%, 100% 100%, 0 100%);
+      }
+    }
+    @keyframes reveal-part-2 {
+      0% {
+        clip-path: polygon(0 100%, 100% 42%, 100% 0%, 100% 100%, 0 100%);
+      }
+      100% {
+        clip-path: polygon(0 58%, 100% 0%, 100% 0%, 100% 100%, 0 100%);
+      }
+    }
+    @keyframes reveal-part-3#{$i} {
+      $endX: $i * $step - $step;
+      $endY: $endX * tan($corner);
+      0% {
+        clip-path: polygon(0 58%, 100% 0%, 100% 0%, 100% 100%, 0 100%);
+      }
+      100% {
+        clip-path: polygon(0 #{$endY}, #{$endX} 0, 100% 0, 100% 100%, 0 100%);
+      }
+    }
+    @keyframes close-part-1#{$i} {
+      $endX: $i * $step - $step;
+      $endY: $endX * tan($corner);
+      0% {
+        clip-path: polygon(0 #{$endY}, #{$endX} 0, 100% 0, 100% 100%, 0 100%);
+      }
+      100% {
+        clip-path: polygon(0 58%, 100% 0%, 100% 0%, 100% 100%, 0 100%);
+      }
+    }
+    @keyframes close-part-2 {
+      0% {
+        clip-path: polygon(0 58%, 100% 0%, 100% 0%, 100% 100%, 0 100%);
+      }
+      100% {
+        clip-path: polygon(0 100%, 100% 42%, 100% 0%, 100% 100%, 0 100%);
+      }
+    }
+    @keyframes close-part-3#{$i} {
+      $X: ($totalItems - $i) * $step + $step;
+      $Y: $X * tan($corner);
+      0% {
+        clip-path: polygon(0 100%, 100% 42%, 100% 0%, 100% 100%, 0 100%);
+      }
+      100% {
+        clip-path: polygon(
+          #{100% - $X} 100%,
+          100% #{100% - $Y},
+          100% #{100% - $Y},
+          100% 100%,
+          #{100% - $X} 100%
+        );
+      }
+    }
+  }
+  .crumbs {
+    display: flex;
+    position: absolute;
+    top: 230px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: $widgetWidth;
+    height: $widgetHeight;
+    box-sizing: border-box;
+    background-color: black;
+
+    .crumbs__image {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+  }
+}
